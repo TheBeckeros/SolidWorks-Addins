@@ -1,0 +1,76 @@
+﻿# Skupina|Položka|Text na list|Pomůcka
+Obecné|Úvod|Není-li uvedeno jinak, platí následující požadavky.|U každého obecného předpisu vymez výjimky místními údaji.
+Obecné|Jednotky|Rozměry v mm.|Ověř jednotky dokumentu a případné výjimky.
+Obecné|Měřítko|Rozměry neodečítat z výkresu.|Rozhodují uvedené kóty.
+Obecné|Model|Nekótovaný tvar dle 3D modelu [soubor a revize].|Vymez, který dokument má přednost při rozporu.
+Obecné|Obecné rozměry|Obecné rozměrové tolerance dle [norma, vydání, třída a rozsah].|ISO 2768:2026 a starší ISO 2768-1 nejsou totožné. Použij smluvené vydání.
+Obecné|Původní třída m|Netolerované délkové a úhlové rozměry dle ISO 2768-1:1989, třída m.|Historická volba jen pro projekt, který ji vyžaduje. Třídu m nepřeváděj na M.
+Obecné|Geometrie|Obecná geometrická specifikace dle ISO 22081 viz [odkaz na rámeček].|Doplň toleranční rámeček, hodnotu, rozsah a potřebné základny. Samotné číslo normy nestačí.
+Obecné|Základny|Kontrolovat v soustavě základen [označení] dle výkresu.|ISO 1101. Základny a rámečky vyznač přímo v pohledech.
+Obecné|Konečný stav|Rozměry platí po [operace].|Například po povlakování nebo po tepelném zpracování.
+Obecné|Atest|Dodat doklad o kontrole [typ a norma].|Urči návaznost na šarži a specifikaci objednávky.
+Hrany a drsnost|Odjehlení|Hrany odjehlit.|Původní poznámka. U funkčních hran stanov dovolený úběr.
+Hrany a drsnost|Neurčená hrana|Neurčené hrany dle značky ISO 13715 na výkresu.|Vlož značku hrany. Původní −0,3 je příklad pro konkrétní hranu, ne univerzální hodnota.
+Hrany a drsnost|Zaoblení|Neoznačené vnější hrany zaoblit R0,5 max.|Původní mez. Zaoblení a zkosení jsou různé požadavky.
+Hrany a drsnost|Sražení|Neoznačené hrany srazit [rozměr] × 45°.|Zkontroluj výjimky, sedla a těsnicí hrany.
+Hrany a drsnost|Ra 3,2|Obrobené plochy bez místní značky Ra 3,2 µm.|Z původního výkresu. Doplň obecnou značku podle ISO 21920-1.
+Hrany a drsnost|Drsnost Ra|Plochy [označení] Ra [hodnota] µm.|Parametr, filtr a vyhodnocení zvol podle funkce. Místní značky patří na plochy.
+Hrany a drsnost|Drsnost Rz|Plochy [označení] Rz [hodnota] µm.|Nepřepočítávej paušálně z Ra.
+Hrany a drsnost|Směr stop|Směr stop obrábění dle značek na [plochy].|Doplň symbol směru na příslušnou plochu.
+Obrábění|Závity|Závity [označení] kontrolovat po konečné úpravě.|Třída tolerance, stoupání a hloubka patří ke kótě.
+Obrábění|Slepé díry|Hloubka závitu platí pro plný profil.|Ověř hloubku předvrtání a výběh.
+Obrábění|Párové díly|Otvory [označení] dokončit společně s dílem [číslo].|Uveď párové označení a polohu.
+Obrábění|Broušení|Plochy [označení] brousit po tepelném zpracování.|Konečný rozměr a drsnost uveď na výkresu.
+Obrábění|Soustružení|Ponechat středicí důlky dle [provedení].|Pouze pokud je konstrukce dovoluje.
+Obrábění|Po svaření|Plochy [označení] obrobit po svaření.|Zvaž deformace a přídavky.
+Obrábění|Čištění|Odstranit třísky a nečistoty ze všech otvorů.|Zkontroluj křížení kanálů.
+Plech|Laser|Řezat laserem.|ISO 9013 se týká tepelných řezů ve vymezeném rozsahu.
+Plech|Plazma|Řezat plazmou.|Urči požadovanou kvalitu řezu.
+Plech|Vodní paprsek|Řezat vodním paprskem.|Na vodní paprsek automaticky nepoužívej ISO 9013.
+Plech|Jakost řezu|Tepelné řezy dle ISO 9013 [označení jakosti].|Zkontroluj rozsah tloušťky a metodu.
+Plech|Výpalek|Výpalek z plechu [materiál], tloušťka [tloušťka] mm, [počet] ks.|Původní vzor S355JR, 3 mm, 4 ks, pozink. Ověř kusovník.
+Plech|Rozvin|Rozvin DXF 1:1, jednotky mm.|Platí pro samostatný export. Ověř rozměr ve čtečce.
+Plech|Ohyby|Přídavky na ohyb dle ověřených tabulek výrobce.|Urči odpovědnost za rozvin. Nepřidávej korekci dvakrát.
+Plech|Poloměr|Vnitřní poloměr ohybu [R] mm.|Prověř nástroj, tloušťku a směr válcování.
+Plech|Otvory|Otvory [označení] centrovat před ohybem.|Původní poznámka. Prověř deformaci v okolí ohybu.
+Plech|Po ohybu|Rozměry kontrolovat po ohnutí v nezatíženém stavu.|Urči základny a toleranci úhlu.
+Plech|Směr válcování|Směr válcování dle šipky na rozvinu.|Doplň šipku do rozvinu.
+Svařence|Značky|Označení svarů dle ISO 2553, systém [A/B].|Vlož skutečnou značku svaru na spoj. U koutového svaru rozliš a a z, stranu šipky, délku a rozteč.
+Svařence|Postup|Svařovat dle WPS [číslo a revize].|Zkontroluj materiál, tloušťku, polohu a platnost postupu.
+Svařence|TIG|Metoda 141 dle ISO 4063 (TIG).|Původní volba. Pro metodu 141 ověř druh přídavného materiálu dle WPS.
+Svařence|MAG|Metoda 135 dle ISO 4063 (MAG).|Pouze podle příslušného WPS.
+Svařence|Jiná metoda|Metoda [číslo] dle ISO 4063.|Číslo procesu nenahrazuje WPS.
+Svařence|Kvalita|Stupeň kvality svarů dle ISO 5817 [B/C/D].|Ověř rozsah materiálu a procesu, kritické spoje označ zvlášť.
+Svařence|Tolerance|Všeobecné tolerance svařence ISO 13920 [třídy].|Urči zvlášť délky a úhly a požadovanou geometrii.
+Svařence|Vizuální kontrola|Vizuální kontrola dle ISO 17637, rozsah [rozsah].|Uveď zvlášť kritéria přípustnosti.
+Svařence|NDT|Kontrola [metoda], rozsah [rozsah], kritéria [předpis].|Doplň mapu kontrolovaných svarů a požadovaný protokol.
+Svařence|Čištění|Odstranit rozstřik a zbytky strusky.|Zkontroluj povrch před nátěrem.
+Svařence|Zabroušení|Svary [čísla] zabrousit do roviny dle detailu.|Nezmenšit účinný průřez. Označ výsledek ve značce svaru.
+Tepelné zpracování|Kalení|Kalit a popustit na [rozsah] HRC.|ISO 15787. Uveď stav, zkušební místa a požadovanou hloubku, pokud je relevantní.
+Tepelné zpracování|Cementace|Cementovat a kalit. CHD [rozsah] mm, povrch [rozsah] HRC.|Urči mezní tvrdost a kontrolní plochy.
+Tepelné zpracování|Nitridace|Nitridovat. NHD [rozsah] mm, tvrdost [hodnota a metoda].|Uveď měřicí zatížení a případná omezení vrstvy.
+Tepelné zpracování|Indukční kalení|Indukčně kalit dle detailu [číslo], SHD [rozsah] mm.|Vyznač začátek a konec zakalené oblasti, přechod i tvrdost.
+Tepelné zpracování|Žíhání|Žíhat ke snížení vnitřního pnutí dle [postup].|Ověř slučitelnost s výchozím stavem materiálu.
+Tepelné zpracování|Výjimky|Plochy [označení] chránit před [operace].|Vymez plochy v pohledech.
+Tepelné zpracování|Ověření|Tvrdost kontrolovat v místech [označení] dle [metoda].|Uveď rozsah přípustných hodnot a počet měření.
+Povrchy|Práškový lak|Práškově lakovat, RAL 7016, [lesk a struktura].|Původní odstín. RAL neurčuje tloušťku ani korozní odolnost.
+Povrchy|Barevný odstín|Lakovat RAL [číslo], lesk [hodnota].|Zvol vzorek nebo odstín, ne oba rozdílně.
+Povrchy|Nátěrový systém|Ochranný systém dle [specifikace], prostředí [kategorie], NDFT [hodnota] µm.|ISO 12944-5 pro příslušné nátěrové systémy. Nezaměňuj ji s obecným předpisem práškování.
+Povrchy|Příprava povrchu|Příprava povrchu dle [postup a stupeň].|Navaž na použitý povlak.
+Povrchy|Žárový zinek|Žárově zinkovat dle ISO 1461.|Ověř použití normy, materiál, odtokové a odvzdušňovací otvory.
+Povrchy|Galvanický zinek|Galvanicky zinkovat [systém, tloušťka a pasivace].|U vysokopevnostních materiálů prověř riziko vodíkového zkřehnutí.
+Povrchy|Elox|Eloxovat [odstín], tloušťka [rozsah] µm.|Ověř slitinu, utěsnění a rozměrový nárůst.
+Povrchy|Maskování|Plochy [označení] a závity při povlakování zakrýt.|Uveď přesný rozsah na pohledech.
+Povrchy|Konzervace|Nechráněné obrobené plochy konzervovat dle [předpis].|Zohledni následnou montáž a skladování.
+Odlitky|Tolerance odlitku|Odlitek dle ISO 8062-3, DCTG [třída], GCTG [třída].|Historický příklad DCTG 10 a GCTG 6. Ověř proces a výjimky.
+Odlitky|Přídavky|Přídavky na obrábění RMAG [třída], RMA [hodnota] mm.|Původně RMAG D, RMA 5. Závisí na rozměru a technologii.
+Odlitky|Dělení|Dělicí rovina a úkosy dle [detail].|Rozliš model a hotový odlitek.
+Odlitky|Čištění|Odstranit vtoky, nálitky a dělicí otřepy.|Rozsah zabroušení vymez na výkresu.
+Odlitky|Vady|Přípustnost vad dle [předpis a oblast].|Doplň způsob kontroly a pravidla oprav.
+Montáž a kontrola|Moment|Spoje [pozice] utáhnout na [hodnota] N·m dle [postup].|Předepsat stav mazání a zajištění. Moment vyžaduje výpočet.
+Montáž a kontrola|Mazání|Mazat [mazivo] v místech [pozice].|Ověř kompatibilitu těsnění.
+Montáž a kontrola|Zajištění|Závity [pozice] zajistit dle [postup].|Uveď typ přípravku a přípravu povrchu.
+Montáž a kontrola|Značení|Vyznačit číslo dílu a revizi v místě [označení].|Stanov metodu a přípustnou hloubku značení.
+Montáž a kontrola|Kontrola|Kritické rozměry [seznam] doložit měřicím protokolem.|Označ kontrolované kóty.
+Montáž a kontrola|Funkce|Ověřit funkci sestavy dle [zkušební postup].|Postup musí obsahovat měřitelná kritéria.
+Montáž a kontrola|Balení|Chránit funkční plochy proti poškození při přepravě.|Doplň požadavky na čistotu a ochranu.

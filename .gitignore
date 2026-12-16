@@ -1,0 +1,8 @@
+*.dll
+*.log
+*.zip
+*.pdb
+build-*/
+*.slddrw
+*.sldprt
+*.sldasm
