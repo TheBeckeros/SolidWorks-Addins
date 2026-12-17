@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -8,7 +9,8 @@ using SolidWorks.Interop.sldworks;
 using SolidWorks.Interop.swpublished;
 
 [assembly: ComVisible(false)]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.2.2.0")]
+[assembly: AssemblyFileVersion("3.2.0.0")]
 
 namespace AvTools
 {
@@ -16,7 +18,7 @@ namespace AvTools
     [Guid("A48D4142-5B91-446F-9C6E-B032F0DBBE69")]
     [ProgId("AvTools.SolidWorksAddin")]
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
-    public sealed class SolidWorksAddin : ISwAddin
+    public sealed partial class SolidWorksAddin : ISwAddin
     {
         private const int CommandGroupId = 1842054;
         private const int ShowPanelCommandId = 1;
@@ -27,11 +29,14 @@ namespace AvTools
         private SldWorks application;
         private TaskpaneView taskPane;
         private AVPanel panel;
+        private NavigationController navigation;
         private CommandManager commands;
         private CommandTab drawingTab;
         private DrawingDoc drawing;
         private Timer timer;
         private bool contextChanged;
+        private bool documentChanged;
+        private readonly Queue<ModelDoc2> newDrawings = new Queue<ModelDoc2>();
 
         public bool ConnectToSW(object solidWorks, int cookie)
         {
@@ -44,16 +49,28 @@ namespace AvTools
                 string assets = FindAssets();
                 string icon = Path.Combine(assets, "AV.bmp");
                 panel = new AVPanel(application, assets);
-                taskPane = application.CreateTaskpaneView2(icon, Name + " • Výkres a předpisy");
+                taskPane = application.CreateTaskpaneView2(icon, Name + " 3.2.0");
                 if (taskPane == null || !taskPane.DisplayWindowFromHandlex64(panel.Handle.ToInt64()))
                     throw new InvalidOperationException("Pravý panel AV Tools se nepodařilo připojit.");
 
+                try
+                {
+                    navigation = new NavigationController(application, () => panel != null && panel.PlacementActive);
+                    panel.AttachNavigation(navigation);
+                }
+                catch (Exception exception)
+                {
+                    Log("Navigace AV Tools", exception);
+                    Cleanup(() => { if (navigation != null) navigation.Dispose(); });
+                    navigation = null;
+                }
                 panel.Visible = true;
                 // Defer reading the model until SOLIDWORKS finishes its activation event.
                 timer = new Timer { Interval = 500 };
                 timer.Tick += RefreshPanel;
                 application.ActiveModelDocChangeNotify += OnActiveDocumentChanged;
-                contextChanged = true;
+                application.FileNewNotify2 += OnFileNew;
+                documentChanged = contextChanged = true;
                 timer.Start();
                 try
                 {
@@ -64,6 +81,7 @@ namespace AvTools
                     Log("Příkazy AV Tools", exception);
                 }
 
+                CreateRelationCommands();
                 return true;
             }
             catch (Exception exception)
@@ -82,8 +100,12 @@ namespace AvTools
                 timer.Dispose();
                 timer = null;
             }
-            Cleanup(() => { if (application != null) application.ActiveModelDocChangeNotify -= OnActiveDocumentChanged; });
+            Cleanup(() => { if (application != null) { application.ActiveModelDocChangeNotify -= OnActiveDocumentChanged; application.FileNewNotify2 -= OnFileNew; } });
+            newDrawings.Clear();
+            Cleanup(() => { if (navigation != null) navigation.Dispose(); });
+            navigation = null;
             Cleanup(() => BindDrawing(null));
+            RemoveRelationCommands();
             Cleanup(() => { if (drawingTab != null) commands.RemoveCommandTab(drawingTab); });
             Cleanup(() => { if (commands != null) commands.RemoveCommandGroup2(CommandGroupId, true); });
             Cleanup(() => { if (taskPane != null) taskPane.DeleteView(); });
@@ -96,14 +118,58 @@ namespace AvTools
             return true;
         }
 
+        // A COM client can call the add-in from a worker thread. Never change
+        // WinForms controls or call back into the SW window from that thread.
+        private bool PostToPanel(Action action)
+        {
+            var target = panel;
+            if (target == null || target.IsDisposed || !target.IsHandleCreated) return true;
+            if (!target.InvokeRequired) return false;
+            target.BeginInvoke(new Action(() => {
+                if (panel == target && !target.IsDisposed) Cleanup(action);
+            }));
+            return true;
+        }
+
         public void ShowPanel()
         {
+            if (PostToPanel(ShowPanel)) return;
             Cleanup(() =>
             {
                 if (taskPane == null) return;
                 taskPane.ShowView();
                 panel.Fit();
             });
+        }
+
+        public string ActivePanelMode() { return panel.CurrentMode; }
+        public void ShowModeling() { if(PostToPanel(ShowModeling)) return; ShowPanel(); panel.ShowMode(false); }
+        public void ShowDrawing() { if(PostToPanel(ShowDrawing)) return; ShowPanel(); panel.ShowMode(true); }
+        public int RelationTabCount() { return relationTabs.Count; }
+
+        public string NavigationStatus()
+        {
+            return navigation == null ? "unavailable" : navigation.Status();
+        }
+
+        public void ConfigureNavigation(bool enabled, int sensitivity, int clickTolerance)
+        {
+            if (PostToPanel(() => ConfigureNavigation(enabled,sensitivity,clickTolerance))) return;
+            if (navigation == null) throw new InvalidOperationException("Navigace AV Tools není dostupná.");
+            navigation.Configure(new NavigationSettings(enabled, sensitivity, clickTolerance));
+            panel.SyncNavigation();
+        }
+
+        public void ResetNavigation()
+        {
+            ConfigureNavigation(true, 100, 2);
+        }
+
+        public void ShowNavigation()
+        {
+            if (PostToPanel(ShowNavigation)) return;
+            ShowPanel();
+            panel.ShowNavigation();
         }
 
         private static string FindAssets()
@@ -115,9 +181,16 @@ namespace AvTools
             throw new DirectoryNotFoundException("Chybí AV.bmp nebo knihovna Predpisy.txt v balíčku AV Tools.");
         }
 
+        private int OnFileNew(object created, int documentType, string templateName)
+        {
+            if (documentType == DrawingDocumentType && created is ModelDoc2)
+                Cleanup(() => { if (panel != null && panel.AutoProfileEnabled) newDrawings.Enqueue((ModelDoc2)created); });
+            return 0;
+        }
+
         private int OnActiveDocumentChanged()
         {
-            contextChanged = true;
+            documentChanged = contextChanged = true;
             return 0;
         }
 
@@ -141,6 +214,17 @@ namespace AvTools
         {
             Cleanup(() =>
             {
+                while (newDrawings.Count != 0)
+                {
+                    var created = newDrawings.Dequeue();
+                    Cleanup(() => panel.ApplyProfileToNewDrawing(created));
+                }
+                if (documentChanged)
+                {
+                    documentChanged = false;
+                    relationJob = null;
+                    panel.SwitchDocumentMode();
+                }
                 if (contextChanged)
                 {
                     contextChanged = false;
@@ -149,7 +233,9 @@ namespace AvTools
                         ? (DrawingDoc)document : null);
                     panel.ContextChanged();
                 }
+                RefreshRelationState();
                 if (panel.Visible) panel.Fit();
+                panel.RefreshNavigationStatus();
             });
         }
 

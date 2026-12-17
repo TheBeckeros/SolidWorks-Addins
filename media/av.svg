@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 240" width="1100" height="240">
+<defs><pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#234159"/></pattern></defs>
+<rect width="1100" height="240" rx="18" fill="#0b2137"/><rect width="1100" height="240" rx="18" fill="url(#g)"/>
+<g font-family="Segoe UI,Arial,sans-serif"><text x="54" y="52" fill="#62e2d5" letter-spacing="4" font-size="17">SOLIDWORKS   /   ADD-IN</text>
+<text x="49" y="145" font-size="94" font-weight="700" fill="white">AV Tools</text>
+<text x="55" y="197" fill="#b9d6f1" font-size="24">Modelování   ·   Skica   ·   Výkres</text></g>
+<g transform="translate(860 120)" fill="none" stroke="#7ee9ea" stroke-width="2">
+<circle r="97"/><circle r="58"/><circle r="42"/><circle r="78" stroke-dasharray="10 5 2 5" opacity=".55"/>
+<path d="M-180 0H180 M0-115V115" stroke-dasharray="18 5 3 5" opacity=".6"/>
+<g id="b"><circle cx="78" r="10"/><circle cx="-78" r="10"/></g><use href="#b" transform="rotate(45)"/><use href="#b" transform="rotate(90)"/><use href="#b" transform="rotate(135)"/>
+<path d="M-55-55L-104-104H-202" stroke="#ffb752"/><circle cx="-55" cy="-55" r="4" fill="#ffb752" stroke="none"/></g></svg>

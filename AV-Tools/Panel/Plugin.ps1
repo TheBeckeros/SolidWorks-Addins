@@ -7,7 +7,7 @@ $com="Software\Classes\CLSID\$id"
 $start="Software\SolidWorks\AddInsStartup\$id"
 $machine="HKLM:\SOFTWARE\SolidWorks\AddIns\$id"
 $cu=[Microsoft.Win32.Registry]::CurrentUser
-$dll=Join-Path $PSScriptRoot 'AvTools.dll'
+$dll=Join-Path $PSScriptRoot 'AvTools-3.2.0.dll'
 $uri=([uri]$dll).AbsoluteUri
 function Set-AvMachine([bool]$remove){
  if((Test-Path $machine) -and (Get-Item $machine).GetValue('Title') -ne 'AV Tools'){throw 'GUID conflict'}
@@ -26,7 +26,8 @@ function Write-AvKey($path,$values){
  try{foreach($n in $values.Keys){$key.SetValue($n,$values[$n])}}finally{$key.Close()}
 }
 if($Mode -eq 'Remove'){
- if((Read-AvKey "$com\InprocServer32" CodeBase) -ne $uri){throw 'This folder is not registered.'}
+ $registered=Read-AvKey "$com\InprocServer32" CodeBase
+ if(!$registered -or (Split-Path ([uri]$registered).LocalPath) -ne $PSScriptRoot){throw 'This folder is not registered.'}
  Set-AvMachine $true
  foreach($k in @($start,$com,"Software\Classes\$prog")){$cu.DeleteSubKeyTree($k,$false)}
  return
@@ -52,7 +53,7 @@ if($Mode -eq 'Install' -and (Test-Path $dll)){
  $SwDir=Get-ChildItem HKLM:\SOFTWARE\SolidWorks |Where-Object PSChildName -Match '^SOLIDWORKS 20\d\d$'|Sort-Object PSChildName -Descending|ForEach-Object {Get-ItemPropertyValue "$($_.PSPath)\Setup" 'SolidWorks Folder' -ErrorAction SilentlyContinue}|Where-Object {$_ -and (Test-Path (Join-Path $_ 'SolidWorks.Interop.sldworks.dll'))}|Select-Object -First 1
  }}
  if(!$SwDir){throw 'SOLIDWORKS installation missing'}
- $refs=foreach($lib in 'sldworks','swpublished'){
+ $refs=foreach($lib in 'sldworks','swpublished','swconst'){
  $f=Join-Path $SwDir "SolidWorks.Interop.$lib.dll"
  if(!(Test-Path $f)){throw $f}
  "/link:$f"
@@ -61,7 +62,7 @@ if($Mode -eq 'Install' -and (Test-Path $dll)){
  New-Item -Type Directory -Path $out|Out-Null
  try{
  $temp=Join-Path $out 'AvTools.dll'
- & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:library /platform:x64 /optimize+ /codepage:65001 "/out:$temp" @refs "$PSScriptRoot\Panel.cs" "$PSScriptRoot\SolidWorksAddin.cs"
+ & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:library /platform:x64 /optimize+ /codepage:65001 "/out:$temp" /reference:Microsoft.CSharp.dll @refs "$PSScriptRoot\Panel.cs" "$PSScriptRoot\Recipes.cs" "$PSScriptRoot\Generator.cs" "$PSScriptRoot\SolidWorksAddin.cs" "$PSScriptRoot\Workspace.cs" "$PSScriptRoot\Selection.cs" "$PSScriptRoot\Layout.cs" "$PSScriptRoot\Surface.cs" "$PSScriptRoot\SurfaceRow.cs" "$PSScriptRoot\FinishBlock.cs" "$PSScriptRoot\Placement.cs" "$PSScriptRoot\FinishUI.cs" "$PSScriptRoot\Audit.cs" "$PSScriptRoot\NativeMarks.cs" "$PSScriptRoot\EdgeMark.cs" "$PSScriptRoot\Direct.cs" "$PSScriptRoot\Presets.cs" "$PSScriptRoot\MarkPreview.cs" "$PSScriptRoot\DrawingProfile.cs" "$PSScriptRoot\PdfExport.cs" "$PSScriptRoot\Modes.cs" "$PSScriptRoot\NativeRelations.cs" "$PSScriptRoot\Navigation.cs" "$PSScriptRoot\NavigationPage.cs" "$PSScriptRoot\Preferences.cs" "$PSScriptRoot\FieldHelp.cs" "$PSScriptRoot\HelpWindow.cs" "$PSScriptRoot\Favorites.cs" @((Get-ChildItem "$PSScriptRoot\Modeling\*.cs").FullName)
  if($LASTEXITCODE){throw 'Build failed. Previous DLL unchanged.'}
  $name=[Reflection.AssemblyName]::GetAssemblyName($temp).FullName
  Copy-Item -LiteralPath $temp -Destination $dll -Force
@@ -77,6 +78,12 @@ if($Mode -eq 'Install'){
  Write-AvKey "Software\Classes\$prog" @{''='AV Tools'}
  Write-AvKey "Software\Classes\$prog\CLSID" @{''=$id}
  Write-AvKey $start @{''=1}
+ # Disable only known legacy AV Pan startup keys, keeping registration for rollback.
+ foreach($legacy in '6F','70','71','72'){
+   $legacyId="{734DAB97-82B5-4891-83F1-810092AF5A$legacy}"
+   $legacyStartup="Software\SolidWorks\AddInsStartup\$legacyId"
+   if($null -ne (Read-AvKey $legacyStartup)){Write-AvKey $legacyStartup @{''=0}}
+ }
 }
 if(!(Test-Path $machine) -or (Read-AvKey $start) -ne 1 -or (Read-AvKey "$com\InprocServer32" CodeBase) -ne $uri -or !(Test-Path $dll)){throw 'Registration incomplete'}
 Write-Output "AV Tools | startup ON | $dll"
